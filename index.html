@@ -201,7 +201,7 @@
           <p class="text-xs text-slate-400 leading-relaxed mb-3">
             Need 1-on-1 human coaching for a high-stakes interview or thesis panel? Book an appointment with vetted communication mentors.
           </p>
-          <button onclick="alert('Consultation booking opened. A mentor will connect with you via chat within 15 minutes.')" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition">
+          <button onclick="requestConsultation()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition">
             Request Peer Consultation
           </button>
         </div>
@@ -247,7 +247,7 @@
           <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 mx-auto flex items-center justify-center text-2xl text-white font-bold mb-2">
             K
           </div>
-          <h3 class="text-base font-bold text-white">USER</h3>
+          <h3 class="text-base font-bold text-white">Kabado Karla</h3>
           <p class="text-xs text-slate-400">Level 3 Confident Speaker</p>
           <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
             <div class="bg-emerald-500 h-2 rounded-full" style="width: 65%"></div>
@@ -343,8 +343,28 @@
   </div>
 
   <script>
-  
+    // ==========================================
+    // ENDPOINTS & TRACKING CONFIGURATION
+    // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
+    const SHEETS_WEBHOOK_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+    function logToGoogleSheet(eventType, scenario, wpm, fillers, details) {
+      if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) return;
+
+      fetch(SHEETS_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventType: eventType,
+          scenario: scenario,
+          wpm: wpm,
+          fillers: fillers,
+          details: details
+        })
+      }).catch(() => {});
+    }
 
     function switchTab(tabId) {
       ['practice', 'tutor', 'support', 'profile'].forEach(tab => {
@@ -509,6 +529,10 @@
       }
 
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
+
+      // Log completed practice session to Google Sheets
+      const activeScenario = document.getElementById('active-scenario-tag').innerText;
+      logToGoogleSheet("Practice Completed", activeScenario, wpm, fillerCount, `${wordCount} words in ${durationSeconds}s`);
     }
 
     function resetPractice() {
@@ -574,12 +598,17 @@
           <div class="flex gap-2">
             <div class="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] text-white shrink-0">G</div>
             <div class="bg-slate-900 border border-rose-500/30 p-2.5 rounded-2xl rounded-tl-none text-rose-300 text-xs">
-              Debug Error: ${error.message}
+              Gizmo is taking a quick breather—please try sending your message again!
             </div>
           </div>
         `;
       }
       chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function requestConsultation() {
+      logToGoogleSheet("Peer Consultation Request", "-", 0, 0, "User requested 1-on-1 human mentor");
+      alert('Consultation booking opened. A mentor will connect with you via chat within 15 minutes.');
     }
 
     function backupData() {
@@ -590,6 +619,7 @@
     }
 
     function subscribePremium() {
+      logToGoogleSheet("Pro Plan Click", "-", 0, 0, "User clicked Subscribe ₱120");
       alert('Welcome to HELLO-QUENT Pro (₱120/mo)! Advanced simulation modules and live defense panels unlocked.');
       closeModal('premium-modal');
     }
