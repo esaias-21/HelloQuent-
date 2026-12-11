@@ -347,7 +347,7 @@
     // ENDPOINTS & TRACKING CONFIGURATION
     // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
-    const SHEETS_WEBHOOK_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxDwTBdoD_wLMJ2T2RmWZzR2Ic3CL1R-zut4TRzySVy5s_lHHUvSJJDVoSXEgAL7YbC/exec";
 
     function logToGoogleSheet(eventType, scenario, wpm, fillers, details) {
       if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) return;
