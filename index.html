@@ -212,20 +212,23 @@
             </span>
           </div>
 
-          <!-- LOCKED STATE (Shown before paying ₱120 Pro) -->
+          <!-- LOCKED STATE (Shown before payment approval) -->
           <div id="consult-locked-box" class="bg-slate-950 border border-amber-500/20 rounded-xl p-3.5 text-center space-y-2.5">
             <div class="w-9 h-9 rounded-full bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center">
               <i class="fa-solid fa-lock text-sm"></i>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Live 1-on-1 peer mentoring sessions are exclusive to <span class="text-amber-300 font-semibold">HELLO-QUENT Pro (₱120/mo)</span> members.
+            <p id="lock-status-msg" class="text-xs text-slate-300 leading-relaxed">
+              Live 1-on-1 peer mentoring sessions require a verified <span class="text-amber-300 font-semibold">HELLO-QUENT Pro (₱120/mo)</span> subscription.
             </p>
             <button onclick="openModal('premium-modal')" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 active:from-amber-600 active:to-amber-700 text-slate-950 font-bold rounded-lg text-xs transition shadow-md shadow-amber-500/20">
-              Upgrade to Pro (₱120) to Book a Peer
+              Upgrade to Pro (₱120)
+            </button>
+            <button id="check-approval-btn" onclick="verifyProApproval()" class="hidden w-full py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold rounded-lg text-xs transition">
+              I Already Paid — Check Approval Status
             </button>
           </div>
 
-          <!-- UNLOCKED STATE (Shown after paying ₱120 Pro) -->
+          <!-- UNLOCKED STATE (Shown only after APPROVED in Google Sheets) -->
           <div id="consult-unlocked-box" class="hidden space-y-2.5">
             <div class="space-y-2">
               <input type="text" id="consult-name" placeholder="Your Name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
@@ -268,8 +271,8 @@
               <p class="text-slate-400 mt-1.5 leading-relaxed">No. Practice sessions remain strictly private on your device and are processed without any public sharing.</p>
             </details>
             <details class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 cursor-pointer">
-              <summary class="font-medium text-indigo-300">What do I get with ₱120 Pro?</summary>
-              <p class="text-slate-400 mt-1.5 leading-relaxed">Pro unlocks live 1-on-1 peer consultations with vetted communication mentors so you can practice with a real human before big events.</p>
+              <summary class="font-medium text-indigo-300">How long does ₱120 Pro verification take?</summary>
+              <p class="text-slate-400 mt-1.5 leading-relaxed">Once you send ₱120 via GCash/Maya and submit your reference number, your payment is verified within minutes and unlocks 1-on-1 peer consultation booking.</p>
             </details>
           </div>
         </div>
@@ -363,14 +366,18 @@
             GCash / Maya Number: <span class="font-mono font-bold text-emerald-400 select-all">09549943691</span>
           </p>
           <p class="text-[10px] text-slate-400">
-            After sending ₱120, enter your details and receipt reference number below to unlock Peer Consultation:
+            After sending ₱120, submit your email/name and receipt reference number for verification:
           </p>
-          <input type="text" id="pay-contact" placeholder="Your Name or Email" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+          <input type="text" id="pay-contact" placeholder="Your Email or Full Name" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
           <input type="text" id="pay-ref" placeholder="GCash / Maya Reference No." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
         </div>
 
         <button onclick="subscribePremium()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 active:from-amber-600 active:to-amber-700 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
-          Confirm ₱120 Payment & Unlock Peer Booking
+          Submit ₱120 Payment for Verification
+        </button>
+
+        <button onclick="verifyProApproval()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-[11px] transition">
+          Already submitted? Check Approval Status
         </button>
       </div>
     </div>
@@ -382,24 +389,35 @@
     // ENDPOINTS & TRACKING CONFIGURATION
     // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
-    const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxDwTBdoD_wLMJ2T2RmWZzR2Ic3CL1R-zut4TRzySVy5s_lHHUvSJJDVoSXEgAL7YbC/exec";
+    const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwa-qFxxMI5LEvIC5aTwsr-cXp0D1SaBt2ECOTzSp7ue71zdXzHDZiGA-cIzbi8ocde/exec";
 
     let isProMember = localStorage.getItem("helloquent_pro") === "true";
+    let pendingContact = localStorage.getItem("helloquent_pending_contact") || "";
 
-    function applyProState() {
-      if (!isProMember) return;
-      document.getElementById('pro-badge-label').innerText = "Pro Active";
-      document.getElementById('profile-tier-label').innerText = "Level 3 • HELLO-QUENT Pro Member";
-      document.getElementById('consult-tier-tag').innerText = "Unlocked";
-      document.getElementById('consult-tier-tag').className = "shrink-0 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full";
-      document.getElementById('consult-locked-box').classList.add('hidden');
-      document.getElementById('consult-unlocked-box').classList.remove('hidden');
+    function updateSubscriptionUI() {
+      if (isProMember) {
+        document.getElementById('pro-badge-label').innerText = "Pro Active";
+        document.getElementById('profile-tier-label').innerText = "Level 3 • HELLO-QUENT Pro Member";
+        document.getElementById('consult-tier-tag').innerText = "Unlocked";
+        document.getElementById('consult-tier-tag').className = "shrink-0 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full";
+        document.getElementById('consult-locked-box').classList.add('hidden');
+        document.getElementById('consult-unlocked-box').classList.remove('hidden');
+      } else if (pendingContact) {
+        document.getElementById('pro-badge-label').innerText = "Pending Pro";
+        document.getElementById('consult-tier-tag').innerText = "Pending Review";
+        document.getElementById('lock-status-msg').innerHTML = `Payment submitted for <span class="text-amber-300 font-semibold">${pendingContact}</span>. Awaiting GCash/Maya confirmation before unlocking peer booking.`;
+        document.getElementById('check-approval-btn').classList.remove('hidden');
+      }
     }
 
-    // Restore Pro status on page reload if already unlocked
-    applyProState();
+    updateSubscriptionUI();
 
-    function logToGoogleSheet(eventType, scenario, wpm, fillers, details) {
+    // Auto-check Google Sheets if user has a pending payment
+    if (!isProMember && pendingContact) {
+      verifyProApproval(true);
+    }
+
+    function logToGoogleSheet(eventType, scenario, wpm, fillers, details, status = "-") {
       if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) return;
 
       fetch(SHEETS_WEBHOOK_URL, {
@@ -411,9 +429,44 @@
           scenario: scenario,
           wpm: wpm,
           fillers: fillers,
-          details: details
+          details: details,
+          status: status
         })
       }).catch(() => {});
+    }
+
+    async function verifyProApproval(silent = false) {
+      let contactToCheck = pendingContact || document.getElementById('pay-contact').value.trim();
+      if (!contactToCheck && !silent) {
+        contactToCheck = prompt("Enter the email or full name you submitted with your ₱120 payment:");
+      }
+      if (!contactToCheck) return;
+
+      if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) {
+        if (!silent) alert("Tracking URL not configured yet.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SHEETS_WEBHOOK_URL}?contact=${encodeURIComponent(contactToCheck)}`);
+        const data = await res.json();
+
+        if (data.approved) {
+          isProMember = true;
+          localStorage.setItem("helloquent_pro", "true");
+          localStorage.removeItem("helloquent_pending_contact");
+          updateSubscriptionUI();
+          closeModal('premium-modal');
+          if (!silent) {
+            alert("Payment confirmed! Your HELLO-QUENT Pro access and 1-on-1 Peer Consultation booking are now unlocked.");
+            switchTab('support');
+          }
+        } else if (!silent) {
+          alert("Your payment is still marked PENDING. Once your GCash/Maya transfer is confirmed by the admin, tap Check Approval Status again.");
+        }
+      } catch (err) {
+        if (!silent) alert("Could not check status right now. Please try again in a moment.");
+      }
     }
 
     function switchTab(tabId) {
@@ -581,7 +634,7 @@
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
 
       const activeScenario = document.getElementById('active-scenario-tag').innerText;
-      logToGoogleSheet("Practice Completed", activeScenario, wpm, fillerCount, `${wordCount} words in ${durationSeconds}s`);
+      logToGoogleSheet("Practice Completed", activeScenario, wpm, fillerCount, `${wordCount} words in ${durationSeconds}s`, "Completed");
     }
 
     function resetPractice() {
@@ -670,7 +723,7 @@
         return;
       }
 
-      logToGoogleSheet("Peer Consultation Request", topic, 0, 0, `Name: ${name} | Contact: ${contact}`);
+      logToGoogleSheet("Peer Consultation Request", topic, 0, 0, `Name: ${name} | Contact: ${contact}`, "BOOKED");
       
       document.getElementById('consult-name').value = "";
       document.getElementById('consult-contact').value = "";
@@ -693,17 +746,17 @@
       const refNo = document.getElementById('pay-ref').value.trim();
 
       if (!contact || !refNo) {
-        alert("Please enter your name/email and your GCash/Maya reference number to verify your ₱120 payment.");
+        alert("Please enter your email/full name and your GCash/Maya reference number.");
         return;
       }
 
-      logToGoogleSheet("Pro Payment Submitted", "₱120 Monthly", 0, 0, `User: ${contact} | Ref#: ${refNo}`);
+      logToGoogleSheet("Pro Payment Submitted", "₱120 Monthly", 0, 0, `User: ${contact} | Ref#: ${refNo}`, "PENDING");
       
-      isProMember = true;
-      localStorage.setItem("helloquent_pro", "true");
-      applyProState();
+      pendingContact = contact;
+      localStorage.setItem("helloquent_pending_contact", contact);
+      updateSubscriptionUI();
 
-      alert(`Thank you, ${contact}! Your payment reference (${refNo}) has been logged and 1-on-1 Peer Consultation is now unlocked under the Help tab.`);
+      alert(`Thank you, ${contact}! Your reference (${refNo}) is now PENDING verification. Once your ₱120 GCash/Maya payment is confirmed, tap "Check Approval Status" to unlock 1-on-1 Peer Consultation.`);
       closeModal('premium-modal');
       switchTab('support');
     }
