@@ -12,6 +12,9 @@
       user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+    input, textarea {
+      user-select: text;
+    }
     .pulse-ring {
       animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
     }
@@ -37,9 +40,9 @@
           <p class="text-[10px] text-emerald-400 font-medium">Safe Space • Non-Judgmental</p>
         </div>
       </div>
-      <button onclick="openModal('premium-modal')" class="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 active:scale-95 transition">
+      <button id="pro-badge-btn" onclick="openModal('premium-modal')" class="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 active:scale-95 transition">
         <i class="fa-solid fa-crown text-[10px]"></i>
-        <span>₱120 Pro</span>
+        <span id="pro-badge-label">₱120 Pro</span>
       </button>
     </header>
 
@@ -196,14 +199,45 @@
 
       <!-- TAB 3: SUPPORT & DATA RECOVERY -->
       <section id="tab-support" class="hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <h3 class="text-sm font-bold text-white mb-1">Human Consultation & Help Desk</h3>
-          <p class="text-xs text-slate-400 leading-relaxed mb-3">
-            Need 1-on-1 human coaching for a high-stakes interview or thesis panel? Book an appointment with vetted communication mentors.
-          </p>
-          <button onclick="requestConsultation()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition">
-            Request Peer Consultation
-          </button>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white mb-1">1-on-1 Human Peer Consultation</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Practice directly with vetted peer communication mentors before your real interview or thesis defense.
+              </p>
+            </div>
+            <span id="consult-tier-tag" class="shrink-0 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+              Pro Feature
+            </span>
+          </div>
+
+          <!-- LOCKED STATE (Shown before paying ₱120 Pro) -->
+          <div id="consult-locked-box" class="bg-slate-950 border border-amber-500/20 rounded-xl p-3.5 text-center space-y-2.5">
+            <div class="w-9 h-9 rounded-full bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center">
+              <i class="fa-solid fa-lock text-sm"></i>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Live 1-on-1 peer mentoring sessions are exclusive to <span class="text-amber-300 font-semibold">HELLO-QUENT Pro (₱120/mo)</span> members.
+            </p>
+            <button onclick="openModal('premium-modal')" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 active:from-amber-600 active:to-amber-700 text-slate-950 font-bold rounded-lg text-xs transition shadow-md shadow-amber-500/20">
+              Upgrade to Pro (₱120) to Book a Peer
+            </button>
+          </div>
+
+          <!-- UNLOCKED STATE (Shown after paying ₱120 Pro) -->
+          <div id="consult-unlocked-box" class="hidden space-y-2.5">
+            <div class="space-y-2">
+              <input type="text" id="consult-name" placeholder="Your Name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+              <input type="text" id="consult-contact" placeholder="Email, Messenger link, or Mobile #" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+              <input type="text" id="consult-topic" placeholder="Topic (e.g. Job Interview, Thesis Defense)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <button onclick="requestConsultation()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition">
+              Book My 1-on-1 Peer Session
+            </button>
+            <p id="consult-status" class="hidden text-[11px] text-emerald-400 text-center font-medium"></p>
+          </div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -234,8 +268,8 @@
               <p class="text-slate-400 mt-1.5 leading-relaxed">No. Practice sessions remain strictly private on your device and are processed without any public sharing.</p>
             </details>
             <details class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 cursor-pointer">
-              <summary class="font-medium text-indigo-300">How do I access ₱120 premium features?</summary>
-              <p class="text-slate-400 mt-1.5 leading-relaxed">Tap the "₱120 Pro" badge at the top right to unlock unlimited mock interviews and live defense simulations.</p>
+              <summary class="font-medium text-indigo-300">What do I get with ₱120 Pro?</summary>
+              <p class="text-slate-400 mt-1.5 leading-relaxed">Pro unlocks live 1-on-1 peer consultations with vetted communication mentors so you can practice with a real human before big events.</p>
             </details>
           </div>
         </div>
@@ -248,7 +282,7 @@
             K
           </div>
           <h3 class="text-base font-bold text-white">Kabado Karla</h3>
-          <p class="text-xs text-slate-400">Level 3 Confident Speaker</p>
+          <p class="text-xs text-slate-400" id="profile-tier-label">Level 3 Confident Speaker (Free Plan)</p>
           <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
             <div class="bg-emerald-500 h-2 rounded-full" style="width: 65%"></div>
           </div>
@@ -293,7 +327,7 @@
 
     <!-- MODAL: Premium ₱120 Subscription Plan -->
     <div id="premium-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
-      <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-5 w-full max-w-sm space-y-4 animate-in fade-in slide-in-from-bottom duration-200">
+      <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-5 w-full max-w-sm space-y-3.5 animate-in fade-in slide-in-from-bottom duration-200 max-h-[90dvh] overflow-y-auto">
         <div class="flex justify-between items-start">
           <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
             <i class="fa-solid fa-crown"></i>
@@ -304,38 +338,39 @@
         </div>
 
         <div>
-          <h3 class="text-lg font-bold text-white">HELLO-QUENT Premium</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Budget-friendly for students and fresh grads.</p>
+          <h3 class="text-lg font-bold text-white">HELLO-QUENT Pro</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Unlock 1-on-1 human peer mentoring for ₱120/mo.</p>
         </div>
 
-        <div class="space-y-2 text-xs">
+        <div class="space-y-1.5 text-xs">
           <div class="flex items-center gap-2 text-slate-300">
             <i class="fa-solid fa-check text-emerald-400"></i>
-            <span>Unlimited AI mock interviews & defenses</span>
+            <span><strong>1-on-1 Human Peer Consultations</strong> (live mock runs)</span>
           </div>
           <div class="flex items-center gap-2 text-slate-300">
             <i class="fa-solid fa-check text-emerald-400"></i>
-            <span>Instant pronunciation and filler-word detection</span>
-          </div>
-          <div class="flex items-center gap-2 text-slate-300">
-            <i class="fa-solid fa-check text-emerald-400"></i>
-            <span>Priority booking for peer consultations</span>
+            <span>Personalized feedback on body language & structure</span>
           </div>
         </div>
 
-        <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-baseline justify-between">
-          <div>
-            <p class="text-xs font-semibold text-white">Student Friendly Plan</p>
-            <p class="text-[10px] text-slate-400">Cancel anytime</p>
+        <!-- Payment Instructions Box -->
+        <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2 text-xs">
+          <div class="flex items-baseline justify-between border-b border-slate-800 pb-2">
+            <span class="font-semibold text-white">Send ₱120 via GCash / Maya</span>
+            <span class="text-base font-black text-amber-400">₱120</span>
           </div>
-          <div class="text-right">
-            <span class="text-xl font-black text-amber-400">₱120</span>
-            <span class="text-[11px] text-slate-400"> / month</span>
-          </div>
+          <p class="text-[11px] text-slate-300">
+            GCash / Maya Number: <span class="font-mono font-bold text-emerald-400 select-all">09XX-XXX-XXXX</span>
+          </p>
+          <p class="text-[10px] text-slate-400">
+            After sending ₱120, enter your details and receipt reference number below to unlock Peer Consultation:
+          </p>
+          <input type="text" id="pay-contact" placeholder="Your Name or Email" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+          <input type="text" id="pay-ref" placeholder="GCash / Maya Reference No." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
         </div>
 
         <button onclick="subscribePremium()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 active:from-amber-600 active:to-amber-700 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg shadow-amber-500/20">
-          Subscribe for ₱120
+          Confirm ₱120 Payment & Unlock Peer Booking
         </button>
       </div>
     </div>
@@ -348,6 +383,21 @@
     // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
     const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxDwTBdoD_wLMJ2T2RmWZzR2Ic3CL1R-zut4TRzySVy5s_lHHUvSJJDVoSXEgAL7YbC/exec";
+
+    let isProMember = localStorage.getItem("helloquent_pro") === "true";
+
+    function applyProState() {
+      if (!isProMember) return;
+      document.getElementById('pro-badge-label').innerText = "Pro Active";
+      document.getElementById('profile-tier-label').innerText = "Level 3 • HELLO-QUENT Pro Member";
+      document.getElementById('consult-tier-tag').innerText = "Unlocked";
+      document.getElementById('consult-tier-tag').className = "shrink-0 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full";
+      document.getElementById('consult-locked-box').classList.add('hidden');
+      document.getElementById('consult-unlocked-box').classList.remove('hidden');
+    }
+
+    // Restore Pro status on page reload if already unlocked
+    applyProState();
 
     function logToGoogleSheet(eventType, scenario, wpm, fillers, details) {
       if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) return;
@@ -530,7 +580,6 @@
 
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
 
-      // Log completed practice session to Google Sheets
       const activeScenario = document.getElementById('active-scenario-tag').innerText;
       logToGoogleSheet("Practice Completed", activeScenario, wpm, fillerCount, `${wordCount} words in ${durationSeconds}s`);
     }
@@ -607,8 +656,29 @@
     }
 
     function requestConsultation() {
-      logToGoogleSheet("Peer Consultation Request", "-", 0, 0, "User requested 1-on-1 human mentor");
-      alert('Consultation booking opened. A mentor will connect with you via chat within 15 minutes.');
+      if (!isProMember) {
+        openModal('premium-modal');
+        return;
+      }
+
+      const name = document.getElementById('consult-name').value.trim();
+      const contact = document.getElementById('consult-contact').value.trim();
+      const topic = document.getElementById('consult-topic').value.trim() || "General Coaching";
+
+      if (!name || !contact) {
+        alert("Please enter your name and contact info so a peer mentor can reach you.");
+        return;
+      }
+
+      logToGoogleSheet("Peer Consultation Request", topic, 0, 0, `Name: ${name} | Contact: ${contact}`);
+      
+      document.getElementById('consult-name').value = "";
+      document.getElementById('consult-contact').value = "";
+      document.getElementById('consult-topic').value = "";
+      
+      const statusEl = document.getElementById('consult-status');
+      statusEl.innerText = `Request received, ${name}! A peer mentor will contact you via ${contact} shortly.`;
+      statusEl.classList.remove('hidden');
     }
 
     function backupData() {
@@ -619,9 +689,23 @@
     }
 
     function subscribePremium() {
-      logToGoogleSheet("Pro Plan Click", "-", 0, 0, "User clicked Subscribe ₱120");
-      alert('Welcome to HELLO-QUENT Pro (₱120/mo)! Advanced simulation modules and live defense panels unlocked.');
+      const contact = document.getElementById('pay-contact').value.trim();
+      const refNo = document.getElementById('pay-ref').value.trim();
+
+      if (!contact || !refNo) {
+        alert("Please enter your name/email and your GCash/Maya reference number to verify your ₱120 payment.");
+        return;
+      }
+
+      logToGoogleSheet("Pro Payment Submitted", "₱120 Monthly", 0, 0, `User: ${contact} | Ref#: ${refNo}`);
+      
+      isProMember = true;
+      localStorage.setItem("helloquent_pro", "true");
+      applyProState();
+
+      alert(`Thank you, ${contact}! Your payment reference (${refNo}) has been logged and 1-on-1 Peer Consultation is now unlocked under the Help tab.`);
       closeModal('premium-modal');
+      switchTab('support');
     }
   </script>
 </body>
