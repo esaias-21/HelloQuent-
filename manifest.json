@@ -1,19 +1,36 @@
 {
+  "id": "/HelloQuent-/",
   "name": "HELLO-QUENT",
   "short_name": "HELLO-QUENT",
   "description": "Safe Space • Speak with Confidence",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/HelloQuent-/",
+  "scope": "/HelloQuent-/",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#4f46e5",
   "orientation": "portrait",
+  "categories": ["education", "lifestyle"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Ctext x='256' y='315' font-family='Arial, sans-serif' font-weight='900' font-size='210' fill='white' text-anchor='middle'%3EHQ%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "HELLO-QUENT Confidence Coach"
     }
   ]
 }
