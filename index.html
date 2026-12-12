@@ -22,6 +22,30 @@
       0%, 100% { opacity: 0.3; transform: scale(1); }
       50% { opacity: 0.8; transform: scale(1.15); }
     }
+
+    /* Opening Splash Animations */
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.7) translateY(12px); }
+      60% { opacity: 1; transform: scale(1.06) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes waveBounce {
+      0%, 100% { height: 8px; }
+      50% { height: 24px; }
+    }
+    @keyframes splashSweep {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .splash-logo {
+      animation: splashPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .wave-bar {
+      animation: waveBounce 0.9s ease-in-out infinite;
+    }
+    .splash-bar {
+      animation: splashSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 flex justify-center items-center min-h-screen sm:p-4">
@@ -29,6 +53,34 @@
   <!-- Mobile Screen Frame -->
   <div class="w-full max-w-md h-[100dvh] sm:h-[844px] bg-slate-950 flex flex-col relative sm:rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
     
+    <!-- OPENING SPLASH OVERLAY -->
+    <div id="opening-splash" class="absolute inset-0 z-50 bg-gradient-to-b from-indigo-950 via-slate-950 to-slate-950 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
+      <div class="splash-logo flex flex-col items-center">
+        <div class="relative mb-4">
+          <div class="absolute -inset-3 rounded-3xl bg-indigo-500/20 blur-xl"></div>
+          <div class="relative w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-3xl font-black text-white shadow-xl shadow-indigo-600/40 border border-indigo-400/30">
+            HQ
+          </div>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">HELLO-QUENT</h1>
+        <p class="text-xs text-emerald-400 font-medium mt-1">Safe Space • Speak with Confidence</p>
+
+        <!-- Animated Audio Wave -->
+        <div class="flex items-center justify-center gap-1 h-7 mt-5">
+          <span class="w-1 bg-indigo-400 rounded-full wave-bar" style="animation-delay: 0.0s"></span>
+          <span class="w-1 bg-emerald-400 rounded-full wave-bar" style="animation-delay: 0.15s"></span>
+          <span class="w-1 bg-indigo-400 rounded-full wave-bar" style="animation-delay: 0.3s"></span>
+          <span class="w-1 bg-amber-400 rounded-full wave-bar" style="animation-delay: 0.45s"></span>
+          <span class="w-1 bg-indigo-400 rounded-full wave-bar" style="animation-delay: 0.2s"></span>
+        </div>
+
+        <!-- Loading Progress Sweep -->
+        <div class="w-44 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-5">
+          <div class="h-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-indigo-500 rounded-full splash-bar"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Top Header -->
     <header class="px-5 py-4 flex items-center justify-between border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
       <div class="flex items-center gap-2">
@@ -142,7 +194,7 @@
           </div>
         </div>
 
-        <!-- Kind Feedback Card -->
+        <!-- Kind Feedback Card + Automatic AI Comment -->
         <div id="feedback-card" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -151,21 +203,24 @@
               </span>
               <h4 class="text-sm font-bold text-white">Kind Feedback</h4>
             </div>
-            <span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded">Confidence +15 XP</span>
+            <div class="flex items-center gap-1.5">
+              <span id="new-best-pill" class="hidden text-[10px] text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded">New Best!</span>
+              <span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded">+15 XP</span>
+            </div>
           </div>
           
           <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+              <p class="text-[10px] text-slate-400">Score</p>
+              <p class="text-xs font-bold text-amber-300" id="metric-score">-- / 100</p>
+            </div>
             <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
               <p class="text-[10px] text-slate-400">Pace</p>
               <p class="text-xs font-semibold text-emerald-400" id="metric-pace">-- WPM</p>
             </div>
             <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
               <p class="text-[10px] text-slate-400">Filler Words</p>
-              <p class="text-xs font-semibold text-amber-300" id="metric-fillers">0 detected</p>
-            </div>
-            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-              <p class="text-[10px] text-slate-400">Tone</p>
-              <p class="text-xs font-semibold text-indigo-400" id="metric-tone">Gentle & Clear</p>
+              <p class="text-xs font-semibold text-indigo-300" id="metric-fillers">0 detected</p>
             </div>
           </div>
 
@@ -173,11 +228,24 @@
             "Great job starting without rushing!"
           </p>
 
-          <!-- AI Transcript Improvement Box -->
+          <!-- Automatic Gizmo AI Comment on Simulation Answer -->
+          <div class="bg-slate-950 border border-indigo-500/30 p-3 rounded-xl space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-robot text-[10px]"></i> Gizmo's Comment on Your Answer
+              </span>
+              <span class="text-[9px] text-slate-500 uppercase tracking-wider">AI Review</span>
+            </div>
+            <p id="ai-answer-comment" class="text-slate-200 leading-relaxed italic">
+              Gizmo is reviewing your answer...
+            </p>
+          </div>
+
+          <!-- Optional Rewritten Polished Version -->
           <div id="ai-rewrite-box" class="hidden bg-indigo-950/40 border border-indigo-500/30 p-3 rounded-xl space-y-1.5 text-xs">
             <div class="flex items-center justify-between">
               <span class="font-bold text-indigo-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Gizmo's Stronger Version
+                <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Stronger Sample Delivery
               </span>
               <button onclick="copyText('ai-rewrite-text')" class="text-[10px] text-slate-400 hover:text-white">Copy</button>
             </div>
@@ -187,7 +255,7 @@
           <div class="grid grid-cols-2 gap-2">
             <button id="improve-btn" onclick="improveMyAnswer()" class="py-2.5 px-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
-              <span>Improve My Answer</span>
+              <span>Rewrite Answer</span>
             </button>
             <button onclick="resetPractice()" class="py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition">
               Try Again
@@ -275,7 +343,7 @@
             </span>
           </div>
 
-          <!-- LOCKED STATE (Strictly locked until APPROVED in Payment Approvals sheet) -->
+          <!-- LOCKED STATE -->
           <div id="consult-locked-box" class="bg-slate-950 border border-amber-500/20 rounded-xl p-3.5 text-center space-y-2.5">
             <div class="w-9 h-9 rounded-full bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center">
               <i class="fa-solid fa-lock text-sm"></i>
@@ -291,7 +359,7 @@
             </button>
           </div>
 
-          <!-- UNLOCKED STATE (Shown ONLY after APPROVED in Payment Approvals sheet) -->
+          <!-- UNLOCKED STATE -->
           <div id="consult-unlocked-box" class="hidden space-y-2.5">
             <div class="space-y-2">
               <input type="text" id="consult-name" placeholder="Your Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
@@ -348,10 +416,11 @@
         </div>
       </section>
 
-      <!-- TAB 4: PROFILE & REAL PROGRESS -->
+      <!-- TAB 4: PROFILE, BEST SCORES, PRACTICE BAR, BADGES & HISTORY -->
       <section id="tab-profile" class="hidden space-y-4">
+        <!-- Identity & XP Header -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <div id="profile-avatar" class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 mx-auto flex items-center justify-center text-2xl text-white font-bold mb-2">
+          <div id="profile-avatar" class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 mx-auto flex items-center justify-center text-2xl text-white font-bold mb-2 shadow-lg shadow-indigo-500/20">
             S
           </div>
           <div class="flex items-center justify-center gap-1.5">
@@ -367,24 +436,77 @@
           <p id="xp-progress-text" class="text-[10px] text-slate-400 mt-1">0 / 1000 XP to "Eloquent Voice"</p>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
-            <span class="text-xl font-bold text-white" id="stat-sessions">0</span>
-            <p class="text-[10px] text-slate-400 mt-0.5">Sessions</p>
+        <!-- Total Practices Bar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-fire-flame-curved text-emerald-400 text-sm"></i>
+              <h4 class="text-xs font-bold text-white">Total Practices Bar</h4>
+            </div>
+            <span id="practice-milestone-label" class="text-[11px] font-bold text-emerald-400">0 / 5 Practices</span>
           </div>
-          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
-            <span class="text-xl font-bold text-emerald-400" id="stat-minutes">0 min</span>
-            <p class="text-[10px] text-slate-400 mt-0.5">Practiced</p>
+          <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div id="practice-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
-            <span class="text-xl font-bold text-amber-400" id="stat-streak">0d</span>
-            <p class="text-[10px] text-slate-400 mt-0.5">Day Streak</p>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl">
+              <span class="text-base font-bold text-white" id="stat-sessions">0</span>
+              <p class="text-[10px] text-slate-400">Total Runs</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl">
+              <span class="text-base font-bold text-emerald-400" id="stat-minutes">0 min</span>
+              <p class="text-[10px] text-slate-400">Practiced</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-2 rounded-xl">
+              <span class="text-base font-bold text-amber-400" id="stat-streak">0d</span>
+              <p class="text-[10px] text-slate-400">Day Streak</p>
+            </div>
           </div>
+        </div>
+
+        <!-- Best Scores & Top Simulation -->
+        <div class="bg-slate-900 border border-amber-500/25 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-400 text-sm"></i>
+              <h4 class="text-xs font-bold text-white">Best Scores</h4>
+            </div>
+            <span id="best-overall-tag" class="text-[10px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">
+              No scores yet
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+              <i class="fa-solid fa-user-tie text-blue-400 text-xs mb-1"></i>
+              <p class="text-[10px] text-slate-400">Job Interview</p>
+              <p id="best-job-score" class="text-sm font-extrabold text-white mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+              <i class="fa-solid fa-graduation-cap text-emerald-400 text-xs mb-1"></i>
+              <p class="text-[10px] text-slate-400">Thesis Defense</p>
+              <p id="best-defense-score" class="text-sm font-extrabold text-white mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+              <i class="fa-solid fa-rocket text-purple-400 text-xs mb-1"></i>
+              <p class="text-[10px] text-slate-400">Project Pitch</p>
+              <p id="best-pitch-score" class="text-sm font-extrabold text-white mt-0.5">--</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievement Badges -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Confidence Badges</h4>
+            <span id="badges-count-label" class="text-[10px] font-semibold text-indigo-400">0 / 6 Unlocked</span>
+          </div>
+          <div id="badges-grid" class="grid grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Recent Practice History -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Practice History</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Practice History</h4>
           <div id="history-list" class="space-y-2 text-xs text-slate-400">
             <p class="text-center py-3 text-[11px]">No sessions recorded yet. Complete a warm-up in Practice!</p>
           </div>
@@ -443,19 +565,21 @@
           </div>
         </div>
 
-        <!-- Payment Instructions + QR Box -->
+        <!-- Payment Instructions Box -->
         <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2 text-xs">
           <div class="flex items-baseline justify-between border-b border-slate-800 pb-1.5">
             <span class="font-semibold text-white">Send ₱120 via GCash / Maya</span>
             <span class="text-base font-black text-amber-400">₱120</span>
           </div>
 
-          <!-- Optional QR Code Image (Replace src with your hosted GCash/Maya QR URL) -->
-          <div id="qr-code-container" class="flex flex-col items-center justify-center py-1">
-            <img src="PASTE_YOUR_GCASH_QR_IMAGE_URL_HERE" alt="GCash / Maya QR Code" onerror="this.style.display='none'" class="w-36 h-36 rounded-xl border border-slate-700 bg-white p-1.5 object-contain mb-1.5">
-            <p class="text-[11px] text-slate-300">
-              GCash / Maya No.: <span class="font-mono font-bold text-emerald-400 select-all">09549943691</span>
-            </p>
+          <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
+            <div>
+              <p class="text-[10px] text-slate-400">GCash / Maya Mobile Number</p>
+              <p id="gcash-number-text" class="text-sm font-mono font-bold text-emerald-400 select-all">09549943691</p>
+            </div>
+            <button onclick="copyText('gcash-number-text')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded font-semibold">
+              Copy #
+            </button>
           </div>
 
           <p class="text-[10px] text-slate-400">
@@ -479,10 +603,22 @@
 
   <script>
     // ==========================================
-    // ENDPOINTS & TRACKING CONFIGURATION
+    // ENDPOINTS & PRODUCTION CONFIGURATION
     // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
     const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpHUQHEQA-T-6cTY360RRpfsvBZqZ15L2owgJrtWTXcrs8zI5RKci970dLm90iJQq3/exec";
+    const PAYMENT_GCASH_NUMBER = "09549943691";
+
+    // Opening Splash Dismissal
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const splash = document.getElementById("opening-splash");
+        if (splash) {
+          splash.classList.add("opacity-0", "pointer-events-none");
+          setTimeout(() => splash.remove(), 520);
+        }
+      }, 1750);
+    });
 
     // Clear legacy key from early prototype
     localStorage.removeItem("helloquent_pro");
@@ -492,52 +628,130 @@
     let pendingContact = localStorage.getItem("helloquent_pending_contact") || "";
 
     // ==========================================
-    // PERSISTENT USER PROFILE & STATS
+    // PERSISTENT STATS, BEST SCORES & BADGES
     // ==========================================
-    let userStats = JSON.parse(localStorage.getItem("helloquent_stats") || "null") || {
+    const BADGE_DEFINITIONS = [
+      { id: "first_step", title: "First Voice", desc: "Complete 1 practice", icon: "fa-microphone-lines", color: "text-indigo-400", check: s => s.sessions >= 1 },
+      { id: "filler_free", title: "Crystal Clear", desc: "0 fillers in a run", icon: "fa-gem", color: "text-emerald-400", check: s => s.fillerFreeRuns >= 1 },
+      { id: "smooth_pacer", title: "Steady Pace", desc: "115–155 WPM run", icon: "fa-gauge-high", color: "text-sky-400", check: s => s.idealPaceRuns >= 1 },
+      { id: "ninety_club", title: "90+ Club", desc: "Score 90 or higher", icon: "fa-star", color: "text-amber-400", check: s => Math.max(s.bestScores.job, s.bestScores.defense, s.bestScores.pitch) >= 90 },
+      { id: "all_rounder", title: "All-Rounder", desc: "Try all 3 modes", icon: "fa-compass", color: "text-purple-400", check: s => s.bestScores.job > 0 && s.bestScores.defense > 0 && s.bestScores.pitch > 0 },
+      { id: "dedicated", title: "5x Speaker", desc: "Finish 5 practices", icon: "fa-fire", color: "text-rose-400", check: s => s.sessions >= 5 }
+    ];
+
+    let defaultStats = {
       name: "Speaker",
       xp: 0,
       sessions: 0,
       totalSeconds: 0,
       streak: 0,
       lastPracticeDate: "",
+      fillerFreeRuns: 0,
+      idealPaceRuns: 0,
+      bestScores: { job: 0, defense: 0, pitch: 0 },
       history: []
     };
+
+    let savedRaw = JSON.parse(localStorage.getItem("helloquent_stats") || "null");
+    let userStats = Object.assign({}, defaultStats, savedRaw || {});
+    userStats.bestScores = Object.assign({ job: 0, defense: 0, pitch: 0 }, (savedRaw && savedRaw.bestScores) || {});
 
     function saveUserStats() {
       localStorage.setItem("helloquent_stats", JSON.stringify(userStats));
       renderProfileStats();
     }
 
+    function calculateConfidenceScore(wpm, fillerCount, wordCount) {
+      let score = 100;
+      // Pace penalty (ideal 110 - 155 WPM)
+      if (wpm < 110) score -= Math.min(25, Math.round((110 - wpm) * 0.6));
+      if (wpm > 155) score -= Math.min(25, Math.round((wpm - 155) * 0.5));
+      // Filler penalty
+      score -= Math.min(30, fillerCount * 6);
+      // Answer completeness penalty if very brief (< 15 words)
+      if (wordCount < 15) score -= (15 - wordCount) * 2;
+      return Math.max(40, Math.min(100, score));
+    }
+
     function renderProfileStats() {
       const level = Math.floor(userStats.xp / 200) + 1;
-      const pct = Math.min(100, Math.round((userStats.xp / 1000) * 100));
+      const xpPct = Math.min(100, Math.round((userStats.xp / 1000) * 100));
       const planTag = isProMember ? "HELLO-QUENT Pro Member" : "Free Plan";
 
       document.getElementById("profile-display-name").innerText = userStats.name;
       document.getElementById("profile-avatar").innerText = (userStats.name[0] || "S").toUpperCase();
       document.getElementById("profile-tier-label").innerText = `Level ${level} Confident Speaker (${planTag})`;
-      document.getElementById("xp-progress-bar").style.width = `${Math.max(4, pct)}%`;
+      document.getElementById("xp-progress-bar").style.width = `${Math.max(4, xpPct)}%`;
       document.getElementById("xp-progress-text").innerText = `${userStats.xp} / 1000 XP to "Eloquent Voice"`;
+
+      // Practice Bar milestones (5, 10, 25, 50, 100)
+      const milestones = [5, 10, 25, 50, 100];
+      const nextTarget = milestones.find(m => userStats.sessions < m) || 100;
+      const practicePct = Math.min(100, Math.round((userStats.sessions / nextTarget) * 100));
+      document.getElementById("practice-milestone-label").innerText = `${userStats.sessions} / ${nextTarget} Practices`;
+      document.getElementById("practice-progress-bar").style.width = `${practicePct}%`;
 
       document.getElementById("stat-sessions").innerText = userStats.sessions;
       document.getElementById("stat-minutes").innerText = `${Math.max(0, Math.round(userStats.totalSeconds / 60))} min`;
       document.getElementById("stat-streak").innerText = `${userStats.streak}d`;
 
+      // Best Scores by Simulation
+      const bJob = userStats.bestScores.job || 0;
+      const bDef = userStats.bestScores.defense || 0;
+      const bPitch = userStats.bestScores.pitch || 0;
+
+      document.getElementById("best-job-score").innerText = bJob > 0 ? `${bJob}/100` : "--";
+      document.getElementById("best-defense-score").innerText = bDef > 0 ? `${bDef}/100` : "--";
+      document.getElementById("best-pitch-score").innerText = bPitch > 0 ? `${bPitch}/100` : "--";
+
+      const entries = [
+        { name: "Job Interview", score: bJob },
+        { name: "Thesis Defense", score: bDef },
+        { name: "Project Pitch", score: bPitch }
+      ].sort((a, b) => b.score - a.score);
+
+      if (entries[0].score > 0) {
+        document.getElementById("best-overall-tag").innerText = `Top: ${entries[0].name} (${entries[0].score})`;
+      } else {
+        document.getElementById("best-overall-tag").innerText = "No scores yet";
+      }
+
+      // Render Badges
+      let unlockedCount = 0;
+      const badgesHtml = BADGE_DEFINITIONS.map(b => {
+        const unlocked = b.check(userStats);
+        if (unlocked) unlockedCount++;
+        return `
+          <div class="p-2.5 rounded-xl border text-center transition ${unlocked ? 'bg-slate-950 border-indigo-500/40' : 'bg-slate-950/40 border-slate-800/60 opacity-45 grayscale'}">
+            <div class="w-8 h-8 rounded-full mx-auto flex items-center justify-center bg-slate-900 border border-slate-800 mb-1.5">
+              <i class="fa-solid ${b.icon} ${unlocked ? b.color : 'text-slate-500'} text-xs"></i>
+            </div>
+            <p class="text-[11px] font-bold text-white leading-tight">${b.title}</p>
+            <p class="text-[9px] text-slate-400 mt-0.5 leading-tight">${b.desc}</p>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("badges-grid").innerHTML = badgesHtml;
+      document.getElementById("badges-count-label").innerText = `${unlockedCount} / ${BADGE_DEFINITIONS.length} Unlocked`;
+
+      // Render History with Scores & AI Comment Snippet
       const historyEl = document.getElementById("history-list");
       if (!userStats.history || userStats.history.length === 0) {
         historyEl.innerHTML = `<p class="text-center py-3 text-[11px]">No sessions recorded yet. Complete a warm-up in Practice!</p>`;
       } else {
-        historyEl.innerHTML = userStats.history.slice(0, 5).map(item => `
-          <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between">
-            <div>
-              <p class="font-semibold text-slate-200 text-[11px]">${item.scenario}</p>
-              <p class="text-[10px] text-slate-500">${item.date}</p>
+        historyEl.innerHTML = userStats.history.slice(0, 8).map(item => `
+          <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-slate-200 text-[11px]">${item.scenario}</p>
+                <p class="text-[10px] text-slate-500">${item.date}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] font-bold text-amber-300">${item.score || '--'}/100</span>
+                <p class="text-[10px] text-emerald-400">${item.wpm} WPM • ${item.fillers} fillers</p>
+              </div>
             </div>
-            <div class="text-right">
-              <span class="text-[11px] font-bold text-emerald-400">${item.wpm} WPM</span>
-              <p class="text-[10px] text-amber-300">${item.fillers} fillers</p>
-            </div>
+            ${item.aiComment ? `<p class="text-[10px] text-slate-400 italic border-t border-slate-800/80 pt-1">"${item.aiComment}"</p>` : ''}
           </div>
         `).join("");
       }
@@ -592,7 +806,7 @@
     }
 
     function sendToGoogleSheet(payload) {
-      if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) return;
+      if (!SHEETS_WEBHOOK_URL) return;
 
       fetch(SHEETS_WEBHOOK_URL, {
         method: "POST",
@@ -608,11 +822,6 @@
         contactToCheck = prompt("Enter the email or full name you submitted with your ₱120 payment:");
       }
       if (!contactToCheck) return;
-
-      if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL.includes("PASTE_YOUR")) {
-        if (!silent) alert("Tracking URL not configured yet.");
-        return;
-      }
 
       try {
         const res = await fetch(`${SHEETS_WEBHOOK_URL}?contact=${encodeURIComponent(contactToCheck)}&t=${Date.now()}`);
@@ -731,7 +940,7 @@
     }
 
     // ==========================================
-    // SPEECH RECOGNITION (PH / TAGLISH + US)
+    // SPEECH RECOGNITION & AUTOMATIC AI COMMENT
     // ==========================================
     let isRecording = false;
     let timerInterval = null;
@@ -826,6 +1035,33 @@
       }
     }
 
+    async function fetchAutoAnswerComment(questionPrompt, spokenAnswer, score) {
+      const commentEl = document.getElementById('ai-answer-comment');
+      commentEl.innerText = "Gizmo is reading your answer and writing a supportive comment...";
+
+      try {
+        const aiPrompt = `You are Gizmo, a warm, encouraging communication coach in HELLO-QUENT. The user answered this simulation prompt: ${questionPrompt}\nTheir spoken response was: "${spokenAnswer}" (Confidence Score: ${score}/100).\nGive a specific, supportive 2-sentence comment: (1) praise one concrete strength in what they actually said, and (2) give one gentle tip to make their content even stronger.`;
+        const response = await fetch(GIZMO_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: aiPrompt })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message || data.error);
+
+        const aiComment = data.candidates[0].content.parts[0].text.trim();
+        commentEl.innerText = aiComment;
+
+        // Save the AI comment onto the latest history entry
+        if (userStats.history && userStats.history.length > 0) {
+          userStats.history[0].aiComment = aiComment;
+          saveUserStats();
+        }
+      } catch (err) {
+        commentEl.innerText = "Solid effort addressing the prompt! Keep structuring your points with a clear opening, example, and takeaway.";
+      }
+    }
+
     function analyzeSpeech(text, durationSeconds) {
       const statusText = document.getElementById('status-text');
       
@@ -845,25 +1081,39 @@
         if (matches) fillerCount += matches.length;
       });
 
+      const score = calculateConfidenceScore(wpm, fillerCount, wordCount);
+      const prevBest = userStats.bestScores[currentScenarioKey] || 0;
+      const isNewBest = score > prevBest;
+
+      document.getElementById('metric-score').innerText = `${score} / 100`;
       document.getElementById('metric-pace').innerText = `${wpm} WPM`;
       document.getElementById('metric-fillers').innerText = `${fillerCount} detected`;
       document.getElementById('feedback-card').classList.remove('hidden');
+      document.getElementById('new-best-pill').classList.toggle('hidden', !isNewBest);
       statusText.innerText = 'Session completed!';
 
-      // Update real persistent XP, streak, and history
+      // Update persistent XP, streak, best scores, badges & history
       const activeScenario = document.getElementById('active-scenario-tag').innerText;
+      const promptQ = document.getElementById('prompt-question').innerText;
       const today = new Date().toDateString();
+
       if (userStats.lastPracticeDate !== today) {
         userStats.streak += 1;
         userStats.lastPracticeDate = today;
       }
+      if (fillerCount === 0) userStats.fillerFreeRuns += 1;
+      if (wpm >= 115 && wpm <= 155) userStats.idealPaceRuns += 1;
+      if (isNewBest) userStats.bestScores[currentScenarioKey] = score;
+
       userStats.xp += 15;
       userStats.sessions += 1;
       userStats.totalSeconds += durationSeconds;
       userStats.history.unshift({
         scenario: activeScenario,
+        score: score,
         wpm: wpm,
         fillers: fillerCount,
+        aiComment: "",
         date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
       });
       saveUserStats();
@@ -885,12 +1135,15 @@
 
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
 
+      // Trigger automatic AI comment on their answer
+      fetchAutoAnswerComment(promptQ, text, score);
+
       sendToGoogleSheet({
         eventType: "Practice",
         scenario: activeScenario,
         wpm: wpm,
         fillers: fillerCount,
-        details: `${wordCount} words in ${durationSeconds}s (${speechLang})`
+        details: `Score ${score}/100 • ${wordCount} words in ${durationSeconds}s (${speechLang})`
       });
     }
 
@@ -902,10 +1155,10 @@
       const promptQ = document.getElementById('prompt-question').innerText;
 
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>Polishing...</span>`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>Rewriting...</span>`;
 
       try {
-        const aiPrompt = `The user practiced answering this question: ${promptQ}\nTheir spoken transcript was: "${recognizedText}"\nGive 1 short sentence of encouragement, then rewrite their answer into a clear, natural, confident 3-sentence version they can easily say out loud.`;
+        const aiPrompt = `The user practiced answering this question: ${promptQ}\nTheir spoken transcript was: "${recognizedText}"\nRewrite their answer into a clear, natural, confident 3-sentence version they can easily say out loud.`;
         const response = await fetch(GIZMO_PROXY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -917,11 +1170,11 @@
         output.innerText = data.candidates[0].content.parts[0].text;
         box.classList.remove('hidden');
       } catch (err) {
-        output.innerText = "Gizmo couldn't polish your answer right now—check your connection and try again!";
+        output.innerText = "Gizmo couldn't rewrite your answer right now—check your connection and try again!";
         box.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>Improve My Answer</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>Rewrite Answer</span>`;
       }
     }
 
@@ -1072,7 +1325,7 @@
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       localStorage.setItem('helloquent_backup', JSON.stringify({ synced: true, time: now, stats: userStats }));
       document.getElementById('last-backup-time').innerText = `Last synced: Today at ${now}`;
-      alert('Your XP, session history, and speech notes were securely backed up to your device!');
+      alert('Your XP, best scores, badges, and session history were securely backed up!');
     }
 
     function subscribePremium() {
@@ -1095,7 +1348,7 @@
       localStorage.setItem("helloquent_pending_contact", contact);
       updateSubscriptionUI();
 
-      alert(`Submitted! Your payment (${refNo}) is logged as PENDING in Payment Approvals. Pro features will unlock once your payment is marked APPROVED.`);
+      alert(`Submitted! Your payment (${refNo}) to ${PAYMENT_GCASH_NUMBER} is logged as PENDING in Payment Approvals. Pro features will unlock once marked APPROVED.`);
       closeModal('premium-modal');
       switchTab('support');
     }
