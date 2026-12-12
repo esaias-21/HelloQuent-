@@ -181,16 +181,32 @@
             </p>
           </div>
 
-          <div class="relative flex justify-center items-center py-3">
-            <div id="mic-pulse" class="hidden absolute w-24 h-24 rounded-full bg-indigo-500/20 pulse-ring"></div>
-            <button id="record-button" onclick="toggleRecording()" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-600/40 z-10 transition">
-              <i class="fa-solid fa-microphone" id="mic-icon"></i>
-            </button>
+          <div class="relative flex flex-col justify-center items-center py-2">
+            <div class="relative flex justify-center items-center">
+              <div id="mic-pulse" class="hidden absolute w-24 h-24 rounded-full bg-indigo-500/20 pulse-ring"></div>
+              <button id="record-button" onclick="toggleRecording()" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-600/40 z-10 transition">
+                <i class="fa-solid fa-microphone" id="mic-icon"></i>
+              </button>
+            </div>
+            <!-- Live Mic Volume Meter -->
+            <div id="mic-meter-wrap" class="hidden w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+              <div id="mic-meter-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-75" style="width: 10%"></div>
+            </div>
           </div>
           <p id="status-text" class="text-xs text-slate-400">Tap to start speaking. Take your time.</p>
 
-          <div class="text-left bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300 min-h-[50px]" id="live-transcription">
-            Your spoken words will show here in real-time...
+          <!-- Live + Editable Transcript Box -->
+          <div class="text-left space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Captured Speech (Editable)</span>
+              <span id="capture-engine-badge" class="text-[10px] text-emerald-400">Multi-Sentence Lock</span>
+            </div>
+            <textarea id="live-transcription" rows="3" placeholder="Your spoken words will appear here in real-time (or you can edit/type if needed)..." class="w-full bg-slate-950 p-3 rounded-xl border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-slate-200 leading-relaxed resize-none"></textarea>
+            <div class="flex justify-end">
+              <button id="reanalyze-btn" onclick="reanalyzeEditedTranscript()" class="hidden text-[10px] text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-rotate"></i> Analyze Edited Text
+              </button>
+            </div>
           </div>
         </div>
 
@@ -663,12 +679,9 @@
 
     function calculateConfidenceScore(wpm, fillerCount, wordCount) {
       let score = 100;
-      // Pace penalty (ideal 110 - 155 WPM)
       if (wpm < 110) score -= Math.min(25, Math.round((110 - wpm) * 0.6));
       if (wpm > 155) score -= Math.min(25, Math.round((wpm - 155) * 0.5));
-      // Filler penalty
       score -= Math.min(30, fillerCount * 6);
-      // Answer completeness penalty if very brief (< 15 words)
       if (wordCount < 15) score -= (15 - wordCount) * 2;
       return Math.max(40, Math.min(100, score));
     }
@@ -684,7 +697,6 @@
       document.getElementById("xp-progress-bar").style.width = `${Math.max(4, xpPct)}%`;
       document.getElementById("xp-progress-text").innerText = `${userStats.xp} / 1000 XP to "Eloquent Voice"`;
 
-      // Practice Bar milestones (5, 10, 25, 50, 100)
       const milestones = [5, 10, 25, 50, 100];
       const nextTarget = milestones.find(m => userStats.sessions < m) || 100;
       const practicePct = Math.min(100, Math.round((userStats.sessions / nextTarget) * 100));
@@ -695,7 +707,6 @@
       document.getElementById("stat-minutes").innerText = `${Math.max(0, Math.round(userStats.totalSeconds / 60))} min`;
       document.getElementById("stat-streak").innerText = `${userStats.streak}d`;
 
-      // Best Scores by Simulation
       const bJob = userStats.bestScores.job || 0;
       const bDef = userStats.bestScores.defense || 0;
       const bPitch = userStats.bestScores.pitch || 0;
@@ -716,7 +727,6 @@
         document.getElementById("best-overall-tag").innerText = "No scores yet";
       }
 
-      // Render Badges
       let unlockedCount = 0;
       const badgesHtml = BADGE_DEFINITIONS.map(b => {
         const unlocked = b.check(userStats);
@@ -734,7 +744,6 @@
       document.getElementById("badges-grid").innerHTML = badgesHtml;
       document.getElementById("badges-count-label").innerText = `${unlockedCount} / ${BADGE_DEFINITIONS.length} Unlocked`;
 
-      // Render History with Scores & AI Comment Snippet
       const historyEl = document.getElementById("history-list");
       if (!userStats.history || userStats.history.length === 0) {
         historyEl.innerHTML = `<p class="text-center py-3 text-[11px]">No sessions recorded yet. Complete a warm-up in Practice!</p>`;
@@ -940,42 +949,136 @@
     }
 
     // ==========================================
-    // SPEECH RECOGNITION & AUTOMATIC AI COMMENT
+    // HIGH-ACCURACY CONTINUOUS SPEECH ENGINE
     // ==========================================
     let isRecording = false;
+    let isStopping = false;
     let timerInterval = null;
     let seconds = 0;
     let startTime = null;
+    let finalTranscript = "";
+    let interimTranscript = "";
     let recognizedText = "";
     let recognition = null;
     let speechLang = 'en-PH';
+    let pendingAnalysisTimer = null;
+
+    // Live Audio Volume Meter state
+    let audioContext = null;
+    let micStream = null;
+    let meterAnimFrame = null;
 
     const FILLER_WORDS = ["uhm", "uh", "umm", "ah", "er", "like", "so yeah", "you know", "ano", "parang", "kumbaga", "bali"];
 
-    function initSpeechRecognition() {
-      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = speechLang;
+    function createRecognitionInstance() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return null;
 
-        recognition.onresult = (event) => {
-          let transcript = '';
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
-            transcript += event.results[i][0].transcript;
+      const rec = new SpeechRecognition();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.lang = speechLang;
+
+      rec.onresult = (event) => {
+        let newInterim = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            // Append finalized phrases permanently so pauses never erase earlier sentences
+            const trimmed = piece.trim();
+            if (trimmed) {
+              finalTranscript = finalTranscript ? `${finalTranscript} ${trimmed}` : trimmed;
+            }
+          } else {
+            newInterim += piece;
           }
-          recognizedText = transcript;
-          document.getElementById('live-transcription').innerText = transcript || 'Listening...';
-        };
+        }
+        interimTranscript = newInterim;
+        recognizedText = [finalTranscript, interimTranscript.trim()].filter(Boolean).join(" ");
 
-        recognition.onerror = () => {
-          document.getElementById('status-text').innerText = 'Microphone active. Keep speaking!';
-        };
-      }
+        const box = document.getElementById('live-transcription');
+        box.value = recognizedText;
+        box.scrollTop = box.scrollHeight;
+      };
+
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          document.getElementById('status-text').innerText = 'Mic blocked—allow mic access in browser settings or type below.';
+        } else if (event.error === 'no-speech') {
+          document.getElementById('status-text').innerText = 'Listening... speak clearly into your microphone.';
+        }
+      };
+
+      rec.onend = () => {
+        // Mobile Chrome often auto-stops after a brief pause; seamlessly restart while still recording
+        if (isRecording && !isStopping) {
+          try {
+            rec.lang = speechLang;
+            rec.start();
+          } catch (e) {}
+          return;
+        }
+
+        // If user clicked Stop, run analysis immediately once final flush completes
+        if (isStopping) {
+          isStopping = false;
+          if (pendingAnalysisTimer) {
+            clearTimeout(pendingAnalysisTimer);
+            pendingAnalysisTimer = null;
+          }
+          const durationSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+          const finalCaptured = document.getElementById('live-transcription').value.trim() || recognizedText.trim();
+          analyzeSpeech(finalCaptured, durationSeconds);
+        }
+      };
+
+      return rec;
     }
 
-    initSpeechRecognition();
+    recognition = createRecognitionInstance();
+
+    async function startMicVolumeMeter() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(micStream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        const meterWrap = document.getElementById('mic-meter-wrap');
+        const meterBar = document.getElementById('mic-meter-bar');
+        meterWrap.classList.remove('hidden');
+
+        function updateMeter() {
+          if (!isRecording) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          const pct = Math.min(100, Math.max(8, Math.round(avg * 2.2)));
+          meterBar.style.width = `${pct}%`;
+          meterAnimFrame = requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+      } catch (e) {}
+    }
+
+    function stopMicVolumeMeter() {
+      if (meterAnimFrame) cancelAnimationFrame(meterAnimFrame);
+      document.getElementById('mic-meter-wrap').classList.add('hidden');
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+    }
 
     function toggleSpeechLang() {
       speechLang = speechLang === 'en-PH' ? 'en-US' : 'en-PH';
@@ -983,26 +1086,59 @@
       if (recognition) recognition.lang = speechLang;
     }
 
+    // Show "Analyze Edited Text" whenever user manually edits the transcript box
+    document.getElementById('live-transcription').addEventListener('input', () => {
+      if (!isRecording && document.getElementById('live-transcription').value.trim().length > 0) {
+        document.getElementById('reanalyze-btn').classList.remove('hidden');
+      }
+    });
+
+    function reanalyzeEditedTranscript() {
+      const editedText = document.getElementById('live-transcription').value.trim();
+      if (!editedText) return;
+      const estimatedSeconds = Math.max(5, Math.round((editedText.split(/\s+/).length / 130) * 60));
+      recognizedText = editedText;
+      document.getElementById('reanalyze-btn').classList.add('hidden');
+      analyzeSpeech(editedText, estimatedSeconds);
+    }
+
     function toggleRecording() {
       const btn = document.getElementById('record-button');
       const pulse = document.getElementById('mic-pulse');
       const micIcon = document.getElementById('mic-icon');
       const statusText = document.getElementById('status-text');
+      const transcriptBox = document.getElementById('live-transcription');
 
       if (!isRecording) {
+        if (!recognition) {
+          recognition = createRecognitionInstance();
+        }
+        if (!recognition) {
+          statusText.innerText = 'Voice-to-text not supported in this browser—type your answer below and tap Analyze!';
+          document.getElementById('reanalyze-btn').classList.remove('hidden');
+          return;
+        }
+
         isRecording = true;
+        isStopping = false;
         seconds = 0;
         startTime = Date.now();
+        finalTranscript = "";
+        interimTranscript = "";
         recognizedText = "";
+
         document.getElementById('feedback-card').classList.add('hidden');
         document.getElementById('ai-rewrite-box').classList.add('hidden');
-        document.getElementById('live-transcription').innerText = 'Listening to your speech...';
+        document.getElementById('reanalyze-btn').classList.add('hidden');
+        transcriptBox.value = '';
+        transcriptBox.placeholder = 'Listening... speak naturally, pause anytime...';
+
         btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
         micIcon.classList.remove('fa-microphone');
         micIcon.classList.add('fa-stop');
         pulse.classList.remove('hidden');
-        statusText.innerText = 'Speaking... Tap red button when finished.';
+        statusText.innerText = 'Listening... Tap red button when finished.';
 
         timerInterval = setInterval(() => {
           seconds++;
@@ -1011,27 +1147,37 @@
           document.getElementById('timer-display').innerText = `${mins}:${secs}`;
         }, 1000);
 
-        if (recognition) {
-          try { recognition.start(); } catch(e) {}
-        }
+        startMicVolumeMeter();
+        try {
+          recognition.lang = speechLang;
+          recognition.start();
+        } catch (e) {}
       } else {
         isRecording = false;
+        isStopping = true;
         clearInterval(timerInterval);
+        stopMicVolumeMeter();
+
         const durationSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
         btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
         btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
         micIcon.classList.remove('fa-stop');
         micIcon.classList.add('fa-microphone');
         pulse.classList.add('hidden');
-        statusText.innerText = 'Analyzing your delivery gently...';
+        statusText.innerText = 'Finalizing your captured words...';
 
-        if (recognition) {
-          try { recognition.stop(); } catch(e) {}
-        }
+        try {
+          recognition.stop();
+        } catch (e) {}
 
-        setTimeout(() => {
-          analyzeSpeech(recognizedText, durationSeconds);
-        }, 600);
+        // Fallback timer in case onend already fired before stop()
+        pendingAnalysisTimer = setTimeout(() => {
+          if (isStopping) {
+            isStopping = false;
+            const finalCaptured = transcriptBox.value.trim() || recognizedText.trim();
+            analyzeSpeech(finalCaptured, durationSeconds);
+          }
+        }, 900);
       }
     }
 
@@ -1052,7 +1198,6 @@
         const aiComment = data.candidates[0].content.parts[0].text.trim();
         commentEl.innerText = aiComment;
 
-        // Save the AI comment onto the latest history entry
         if (userStats.history && userStats.history.length > 0) {
           userStats.history[0].aiComment = aiComment;
           saveUserStats();
@@ -1066,15 +1211,17 @@
       const statusText = document.getElementById('status-text');
       
       if (!text || text.trim().length === 0) {
-        statusText.innerText = 'No speech captured. Try speaking closer to your mic!';
+        statusText.innerText = 'No speech captured—check mic permission or type your answer above and tap Analyze.';
+        document.getElementById('reanalyze-btn').classList.remove('hidden');
         return;
       }
 
-      const words = text.trim().split(/\s+/);
+      recognizedText = text.trim();
+      const words = recognizedText.split(/\s+/);
       const wordCount = words.length;
       const wpm = Math.round((wordCount / durationSeconds) * 60);
 
-      const lowerText = text.toLowerCase();
+      const lowerText = recognizedText.toLowerCase();
       let fillerCount = 0;
       FILLER_WORDS.forEach(filler => {
         const matches = lowerText.match(new RegExp(`\\b${filler}\\b`, 'g'));
@@ -1092,7 +1239,6 @@
       document.getElementById('new-best-pill').classList.toggle('hidden', !isNewBest);
       statusText.innerText = 'Session completed!';
 
-      // Update persistent XP, streak, best scores, badges & history
       const activeScenario = document.getElementById('active-scenario-tag').innerText;
       const promptQ = document.getElementById('prompt-question').innerText;
       const today = new Date().toDateString();
@@ -1135,8 +1281,7 @@
 
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
 
-      // Trigger automatic AI comment on their answer
-      fetchAutoAnswerComment(promptQ, text, score);
+      fetchAutoAnswerComment(promptQ, recognizedText, score);
 
       sendToGoogleSheet({
         eventType: "Practice",
@@ -1148,7 +1293,8 @@
     }
 
     async function improveMyAnswer() {
-      if (!recognizedText || !recognizedText.trim()) return;
+      const currentText = document.getElementById('live-transcription').value.trim() || recognizedText;
+      if (!currentText) return;
       const btn = document.getElementById('improve-btn');
       const box = document.getElementById('ai-rewrite-box');
       const output = document.getElementById('ai-rewrite-text');
@@ -1158,7 +1304,7 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>Rewriting...</span>`;
 
       try {
-        const aiPrompt = `The user practiced answering this question: ${promptQ}\nTheir spoken transcript was: "${recognizedText}"\nRewrite their answer into a clear, natural, confident 3-sentence version they can easily say out loud.`;
+        const aiPrompt = `The user practiced answering this question: ${promptQ}\nTheir spoken transcript was: "${currentText}"\nRewrite their answer into a clear, natural, confident 3-sentence version they can easily say out loud.`;
         const response = await fetch(GIZMO_PROXY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1218,9 +1364,15 @@
     }
 
     function resetPractice() {
+      finalTranscript = "";
+      interimTranscript = "";
+      recognizedText = "";
       document.getElementById('feedback-card').classList.add('hidden');
       document.getElementById('ai-rewrite-box').classList.add('hidden');
-      document.getElementById('live-transcription').innerText = 'Your spoken words will show here in real-time...';
+      document.getElementById('reanalyze-btn').classList.add('hidden');
+      const box = document.getElementById('live-transcription');
+      box.value = '';
+      box.placeholder = 'Your spoken words will appear here in real-time (or you can edit/type if needed)...';
       document.getElementById('timer-display').innerText = '00:00';
       document.getElementById('status-text').innerText = 'Tap to start speaking. Take your time.';
     }
