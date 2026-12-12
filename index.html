@@ -12,7 +12,7 @@
       user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    input, textarea {
+    input, textarea, select {
       user-select: text;
     }
     .pulse-ring {
@@ -72,7 +72,7 @@
                 </div>
                 <div>
                   <h4 class="text-sm font-semibold text-white">Job Interview Prep</h4>
-                  <p class="text-xs text-slate-400">Common questions, HR screening & behavioral</p>
+                  <p class="text-xs text-slate-400">8 HR screening, behavioral & situational prompts</p>
                 </div>
               </div>
               <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
@@ -85,7 +85,7 @@
                 </div>
                 <div>
                   <h4 class="text-sm font-semibold text-white">Thesis & Class Defense</h4>
-                  <p class="text-xs text-slate-400">Panel questions, methodology justification</p>
+                  <p class="text-xs text-slate-400">8 panel questions, methodology & scope defense</p>
                 </div>
               </div>
               <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
@@ -98,7 +98,7 @@
                 </div>
                 <div>
                   <h4 class="text-sm font-semibold text-white">Project & Investor Pitch</h4>
-                  <p class="text-xs text-slate-400">Hook, problem-solution delivery, 3-min drill</p>
+                  <p class="text-xs text-slate-400">8 hook, problem-solution & traction drills</p>
                 </div>
               </div>
               <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
@@ -106,20 +106,30 @@
           </div>
         </div>
 
-        <div id="recording-studio" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-            <span id="active-scenario-tag" class="text-[11px] font-medium text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded">Job Interview Simulator</span>
-            <span id="timer-display" class="text-xs font-mono text-slate-400">00:00</span>
+        <div id="recording-studio" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 gap-2">
+            <span id="active-scenario-tag" class="text-[11px] font-medium text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded truncate">Job Interview Simulator</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="toggleSpeechLang()" id="lang-toggle-btn" title="Switch speech recognition accent" class="text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 px-2 py-0.5 rounded transition">
+                PH / Taglish
+              </button>
+              <span id="timer-display" class="text-xs font-mono text-slate-400">00:00</span>
+            </div>
           </div>
 
-          <div class="py-2">
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Your Question Prompt</p>
+          <div class="py-1 space-y-2">
+            <div class="flex items-center justify-center gap-2">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Question <span id="question-counter">1/8</span></p>
+              <button onclick="nextQuestion()" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1 bg-indigo-950/50 px-2 py-0.5 rounded border border-indigo-500/20 active:scale-95 transition">
+                <i class="fa-solid fa-shuffle text-[9px]"></i> Next Question
+              </button>
+            </div>
             <p id="prompt-question" class="text-sm font-medium text-slate-100 italic px-2">
               "Tell me about yourself and why you're a great fit for this role."
             </p>
           </div>
 
-          <div class="relative flex justify-center items-center py-4">
+          <div class="relative flex justify-center items-center py-3">
             <div id="mic-pulse" class="hidden absolute w-24 h-24 rounded-full bg-indigo-500/20 pulse-ring"></div>
             <button id="record-button" onclick="toggleRecording()" class="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-600/40 z-10 transition">
               <i class="fa-solid fa-microphone" id="mic-icon"></i>
@@ -132,6 +142,7 @@
           </div>
         </div>
 
+        <!-- Kind Feedback Card -->
         <div id="feedback-card" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -140,7 +151,7 @@
               </span>
               <h4 class="text-sm font-bold text-white">Kind Feedback</h4>
             </div>
-            <span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded">Confidence +12 XP</span>
+            <span class="text-xs text-emerald-400 font-bold bg-emerald-950 px-2 py-0.5 rounded">Confidence +15 XP</span>
           </div>
           
           <div class="grid grid-cols-3 gap-2 text-center">
@@ -159,17 +170,69 @@
           </div>
 
           <p class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800 leading-relaxed" id="coach-tip">
-            "Great job starting without rushing! When explaining your thoughts, pausing silently for breath sounds much more confident than using filler words. You're getting better every try!"
+            "Great job starting without rushing!"
           </p>
 
-          <button onclick="resetPractice()" class="w-full py-2 bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/30 text-indigo-300 text-xs font-semibold rounded-lg transition">
-            Try Again (No Mistakes Counted)
-          </button>
+          <!-- AI Transcript Improvement Box -->
+          <div id="ai-rewrite-box" class="hidden bg-indigo-950/40 border border-indigo-500/30 p-3 rounded-xl space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Gizmo's Stronger Version
+              </span>
+              <button onclick="copyText('ai-rewrite-text')" class="text-[10px] text-slate-400 hover:text-white">Copy</button>
+            </div>
+            <p id="ai-rewrite-text" class="text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="improve-btn" onclick="improveMyAnswer()" class="py-2.5 px-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+              <span>Improve My Answer</span>
+            </button>
+            <button onclick="resetPractice()" class="py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition">
+              Try Again
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 2: GIZMO AI TUTOR CHAT -->
+      <!-- TAB 2: GIZMO AI TUTOR CHAT & CHEAT SHEET BUILDER -->
       <section id="tab-tutor" class="hidden space-y-3 h-full flex flex-col">
+        <!-- Pro Confidence Cheat Sheet Builder -->
+        <div class="bg-slate-900 border border-amber-500/25 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-scroll text-amber-400 text-xs"></i>
+              <h3 class="text-xs font-bold text-white">60-Sec Confidence Cheat Sheet</h3>
+            </div>
+            <span id="cheatsheet-badge" class="text-[9px] font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded">Pro</span>
+          </div>
+
+          <div id="cheatsheet-locked" class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>Generate a custom Opening Hook + 3 Key Points + Closing script for your topic.</span>
+            <button onclick="openModal('premium-modal')" class="shrink-0 px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg font-semibold text-[10px]">
+              Unlock Pro
+            </button>
+          </div>
+
+          <div id="cheatsheet-unlocked" class="hidden space-y-2">
+            <div class="flex gap-1.5">
+              <input type="text" id="cheatsheet-topic" placeholder="e.g. Civil Eng Fresh Grad Interview or Flood Sensor Thesis" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+              <button id="cheatsheet-btn" onclick="generateCheatSheet()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition shrink-0">
+                Build
+              </button>
+            </div>
+            <div id="cheatsheet-result" class="hidden bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-[11px] text-slate-200 space-y-1.5 leading-relaxed">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-1">
+                <span class="text-[10px] font-semibold text-amber-400">Your Ready-to-Use Script</span>
+                <button onclick="copyText('cheatsheet-output')" class="text-[10px] text-indigo-400 hover:text-indigo-300">Copy Script</button>
+              </div>
+              <div id="cheatsheet-output" class="whitespace-pre-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gizmo Chat Box -->
         <div class="flex items-center gap-2 p-2 bg-slate-900 rounded-xl border border-slate-800">
           <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
             <i class="fa-solid fa-robot"></i>
@@ -180,7 +243,7 @@
           </div>
         </div>
 
-        <div id="chat-messages" class="flex-1 space-y-2 overflow-y-auto max-h-[380px] p-1 text-xs">
+        <div id="chat-messages" class="flex-1 space-y-2 overflow-y-auto max-h-[300px] p-1 text-xs">
           <div class="flex gap-2">
             <div class="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] text-white shrink-0">G</div>
             <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-slate-200">
@@ -189,7 +252,7 @@
           </div>
         </div>
 
-        <div class="pt-2 flex gap-1.5">
+        <div class="pt-1 flex gap-1.5">
           <input type="text" id="chat-input" onkeypress="if(event.key === 'Enter') sendChatMessage()" placeholder="Ask Gizmo anything (e.g. 'How to handle hard questions?')" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
           <button onclick="sendChatMessage()" class="bg-indigo-600 px-3.5 py-2 rounded-xl text-white text-xs hover:bg-indigo-500 active:scale-95 transition">
             <i class="fa-solid fa-paper-plane"></i>
@@ -197,7 +260,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: SUPPORT & DATA RECOVERY -->
+      <!-- TAB 3: SUPPORT & PEER CONSULTATION -->
       <section id="tab-support" class="hidden space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -233,6 +296,13 @@
             <div class="space-y-2">
               <input type="text" id="consult-name" placeholder="Your Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
               <input type="text" id="consult-contact" placeholder="Email, Messenger link, or Mobile #" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+              <select id="consult-slot" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="Weekday Evenings (7:00 PM - 9:00 PM)">Preferred Slot: Weekday Evenings (7–9 PM)</option>
+                <option value="Weekday Afternoons (2:00 PM - 5:00 PM)">Preferred Slot: Weekday Afternoons (2–5 PM)</option>
+                <option value="Saturday Morning (9:00 AM - 12:00 PM)">Preferred Slot: Saturday Morning (9 AM–12 PM)</option>
+                <option value="Saturday Afternoon (1:00 PM - 5:00 PM)">Preferred Slot: Saturday Afternoon (1–5 PM)</option>
+                <option value="Flexible / Anytime">Preferred Slot: Flexible / Anytime</option>
+              </select>
               <input type="text" id="consult-topic" placeholder="Topic (e.g. Job Interview, Thesis Defense)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
             </div>
 
@@ -272,34 +342,51 @@
             </details>
             <details class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 cursor-pointer">
               <summary class="font-medium text-indigo-300">How long does ₱120 Pro verification take?</summary>
-              <p class="text-slate-400 mt-1.5 leading-relaxed">Once you send ₱120 via GCash/Maya and submit your reference number, your payment is verified within minutes and unlocks 1-on-1 peer consultation booking.</p>
+              <p class="text-slate-400 mt-1.5 leading-relaxed">Once you send ₱120 via GCash/Maya and submit your reference number, your payment is verified within minutes and unlocks 1-on-1 peer consultation booking and the 60-Sec Cheat Sheet Builder.</p>
             </details>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: PROFILE & PROGRESS -->
+      <!-- TAB 4: PROFILE & REAL PROGRESS -->
       <section id="tab-profile" class="hidden space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 mx-auto flex items-center justify-center text-2xl text-white font-bold mb-2">
-            K
+          <div id="profile-avatar" class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 mx-auto flex items-center justify-center text-2xl text-white font-bold mb-2">
+            S
           </div>
-          <h3 class="text-base font-bold text-white">Kabado Karla</h3>
-          <p class="text-xs text-slate-400" id="profile-tier-label">Level 3 Confident Speaker (Free Plan)</p>
+          <div class="flex items-center justify-center gap-1.5">
+            <h3 id="profile-display-name" class="text-base font-bold text-white">Speaker</h3>
+            <button onclick="editProfileName()" class="text-slate-400 hover:text-indigo-400 text-xs p-1" title="Edit Name">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400" id="profile-tier-label">Level 1 Confident Speaker (Free Plan)</p>
           <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
-            <div class="bg-emerald-500 h-2 rounded-full" style="width: 65%"></div>
+            <div id="xp-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">650 / 1000 XP to "Eloquent Voice"</p>
+          <p id="xp-progress-text" class="text-[10px] text-slate-400 mt-1">0 / 1000 XP to "Eloquent Voice"</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
-            <span class="text-2xl font-bold text-white" id="stat-sessions">8</span>
-            <p class="text-xs text-slate-400 mt-0.5">Sessions Finished</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-xl font-bold text-white" id="stat-sessions">0</span>
+            <p class="text-[10px] text-slate-400 mt-0.5">Sessions</p>
           </div>
-          <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
-            <span class="text-2xl font-bold text-emerald-400">14 min</span>
-            <p class="text-xs text-slate-400 mt-0.5">Time Practiced</p>
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-xl font-bold text-emerald-400" id="stat-minutes">0 min</span>
+            <p class="text-[10px] text-slate-400 mt-0.5">Practiced</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+            <span class="text-xl font-bold text-amber-400" id="stat-streak">0d</span>
+            <p class="text-[10px] text-slate-400 mt-0.5">Day Streak</p>
+          </div>
+        </div>
+
+        <!-- Recent Practice History -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Practice History</h4>
+          <div id="history-list" class="space-y-2 text-xs text-slate-400">
+            <p class="text-center py-3 text-[11px]">No sessions recorded yet. Complete a warm-up in Practice!</p>
           </div>
         </div>
       </section>
@@ -330,7 +417,7 @@
 
     <!-- MODAL: Premium ₱120 Subscription Plan -->
     <div id="premium-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
-      <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-5 w-full max-w-sm space-y-3.5 animate-in fade-in slide-in-from-bottom duration-200 max-h-[90dvh] overflow-y-auto">
+      <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-5 w-full max-w-sm space-y-3 animate-in fade-in slide-in-from-bottom duration-200 max-h-[90dvh] overflow-y-auto">
         <div class="flex justify-between items-start">
           <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
             <i class="fa-solid fa-crown"></i>
@@ -342,31 +429,37 @@
 
         <div>
           <h3 class="text-lg font-bold text-white">HELLO-QUENT Pro</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Unlock 1-on-1 human peer mentoring for ₱120/mo.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Unlock 1-on-1 human peer mentoring & custom scripts for ₱120/mo.</p>
         </div>
 
-        <div class="space-y-1.5 text-xs">
+        <div class="space-y-1 text-xs">
           <div class="flex items-center gap-2 text-slate-300">
             <i class="fa-solid fa-check text-emerald-400"></i>
             <span><strong>1-on-1 Human Peer Consultations</strong> (live mock runs)</span>
           </div>
           <div class="flex items-center gap-2 text-slate-300">
             <i class="fa-solid fa-check text-emerald-400"></i>
-            <span>Personalized feedback on body language & structure</span>
+            <span><strong>60-Sec Confidence Cheat Sheet Builder</strong></span>
           </div>
         </div>
 
-        <!-- Payment Instructions Box -->
+        <!-- Payment Instructions + QR Box -->
         <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2 text-xs">
-          <div class="flex items-baseline justify-between border-b border-slate-800 pb-2">
+          <div class="flex items-baseline justify-between border-b border-slate-800 pb-1.5">
             <span class="font-semibold text-white">Send ₱120 via GCash / Maya</span>
             <span class="text-base font-black text-amber-400">₱120</span>
           </div>
-          <p class="text-[11px] text-slate-300">
-            GCash / Maya Number: <span class="font-mono font-bold text-emerald-400 select-all">09549943691</span>
-          </p>
+
+          <!-- Optional QR Code Image (Replace src with your hosted GCash/Maya QR URL) -->
+          <div id="qr-code-container" class="flex flex-col items-center justify-center py-1">
+            <img src="PASTE_YOUR_GCASH_QR_IMAGE_URL_HERE" alt="GCash / Maya QR Code" onerror="this.style.display='none'" class="w-36 h-36 rounded-xl border border-slate-700 bg-white p-1.5 object-contain mb-1.5">
+            <p class="text-[11px] text-slate-300">
+              GCash / Maya No.: <span class="font-mono font-bold text-emerald-400 select-all">09549943691</span>
+            </p>
+          </div>
+
           <p class="text-[10px] text-slate-400">
-            After sending ₱120, submit your email/name and receipt reference number for verification:
+            After sending ₱120, enter your email/name and receipt reference number below:
           </p>
           <input type="text" id="pay-contact" placeholder="Your Email or Full Name" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
           <input type="text" id="pay-ref" placeholder="GCash / Maya Reference No." class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
@@ -389,26 +482,95 @@
     // ENDPOINTS & TRACKING CONFIGURATION
     // ==========================================
     const GIZMO_PROXY_URL = "https://helloquent-gizmo.isaiahwin-flores-7.workers.dev";
-    const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzZ4GJxYkqmHe8HOl8ti_6sNC2j8RbNx3yRIgLLSTtc2luZtIqlzqIEg7KKNdqa5efC/exec";
+    const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpHUQHEQA-T-6cTY360RRpfsvBZqZ15L2owgJrtWTXcrs8zI5RKci970dLm90iJQq3/exec";
 
-    // Clear old legacy key from earlier version so Pro always requires sheet approval
+    // Clear legacy key from early prototype
     localStorage.removeItem("helloquent_pro");
 
     let isProMember = false;
     let verifiedUserContact = localStorage.getItem("helloquent_verified_contact") || "";
     let pendingContact = localStorage.getItem("helloquent_pending_contact") || "";
 
+    // ==========================================
+    // PERSISTENT USER PROFILE & STATS
+    // ==========================================
+    let userStats = JSON.parse(localStorage.getItem("helloquent_stats") || "null") || {
+      name: "Speaker",
+      xp: 0,
+      sessions: 0,
+      totalSeconds: 0,
+      streak: 0,
+      lastPracticeDate: "",
+      history: []
+    };
+
+    function saveUserStats() {
+      localStorage.setItem("helloquent_stats", JSON.stringify(userStats));
+      renderProfileStats();
+    }
+
+    function renderProfileStats() {
+      const level = Math.floor(userStats.xp / 200) + 1;
+      const pct = Math.min(100, Math.round((userStats.xp / 1000) * 100));
+      const planTag = isProMember ? "HELLO-QUENT Pro Member" : "Free Plan";
+
+      document.getElementById("profile-display-name").innerText = userStats.name;
+      document.getElementById("profile-avatar").innerText = (userStats.name[0] || "S").toUpperCase();
+      document.getElementById("profile-tier-label").innerText = `Level ${level} Confident Speaker (${planTag})`;
+      document.getElementById("xp-progress-bar").style.width = `${Math.max(4, pct)}%`;
+      document.getElementById("xp-progress-text").innerText = `${userStats.xp} / 1000 XP to "Eloquent Voice"`;
+
+      document.getElementById("stat-sessions").innerText = userStats.sessions;
+      document.getElementById("stat-minutes").innerText = `${Math.max(0, Math.round(userStats.totalSeconds / 60))} min`;
+      document.getElementById("stat-streak").innerText = `${userStats.streak}d`;
+
+      const historyEl = document.getElementById("history-list");
+      if (!userStats.history || userStats.history.length === 0) {
+        historyEl.innerHTML = `<p class="text-center py-3 text-[11px]">No sessions recorded yet. Complete a warm-up in Practice!</p>`;
+      } else {
+        historyEl.innerHTML = userStats.history.slice(0, 5).map(item => `
+          <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-slate-200 text-[11px]">${item.scenario}</p>
+              <p class="text-[10px] text-slate-500">${item.date}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] font-bold text-emerald-400">${item.wpm} WPM</span>
+              <p class="text-[10px] text-amber-300">${item.fillers} fillers</p>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function editProfileName() {
+      const updated = prompt("Enter your display name:", userStats.name);
+      if (updated && updated.trim()) {
+        userStats.name = updated.trim();
+        saveUserStats();
+      }
+    }
+
+    // ==========================================
+    // SUBSCRIPTION & GOOGLE SHEETS APPROVAL
+    // ==========================================
     function updateSubscriptionUI() {
       if (isProMember) {
         document.getElementById('pro-badge-label').innerText = "Pro Active";
-        document.getElementById('profile-tier-label').innerText = "Level 3 • HELLO-QUENT Pro Member";
         document.getElementById('consult-tier-tag').innerText = "Unlocked";
         document.getElementById('consult-tier-tag').className = "shrink-0 text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full";
         document.getElementById('consult-locked-box').classList.add('hidden');
         document.getElementById('consult-unlocked-box').classList.remove('hidden');
+
+        document.getElementById('cheatsheet-badge').innerText = "Unlocked";
+        document.getElementById('cheatsheet-badge').className = "text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded";
+        document.getElementById('cheatsheet-locked').classList.add('hidden');
+        document.getElementById('cheatsheet-unlocked').classList.remove('hidden');
       } else {
         document.getElementById('consult-locked-box').classList.remove('hidden');
         document.getElementById('consult-unlocked-box').classList.add('hidden');
+        document.getElementById('cheatsheet-locked').classList.remove('hidden');
+        document.getElementById('cheatsheet-unlocked').classList.add('hidden');
 
         if (pendingContact) {
           document.getElementById('pro-badge-label').innerText = "Pending Pro";
@@ -419,11 +581,11 @@
           document.getElementById('consult-tier-tag').innerText = "Pro Feature";
         }
       }
+      renderProfileStats();
     }
 
     updateSubscriptionUI();
 
-    // Always re-verify against the 'Payment Approvals' sheet on page load
     const savedContactToVerify = verifiedUserContact || pendingContact;
     if (savedContactToVerify) {
       verifyProApproval(true, savedContactToVerify);
@@ -464,7 +626,7 @@
           updateSubscriptionUI();
           closeModal('premium-modal');
           if (!silent) {
-            alert("Payment approved! Your HELLO-QUENT Pro access and 1-on-1 Peer Consultation booking are now unlocked.");
+            alert("Payment approved! Your HELLO-QUENT Pro access, 1-on-1 Peer Consultation booking, and Cheat Sheet Builder are now unlocked.");
             switchTab('support');
           }
         } else {
@@ -472,7 +634,7 @@
           localStorage.removeItem("helloquent_verified_contact");
           updateSubscriptionUI();
           if (!silent) {
-            alert(`Status for "${contactToCheck}": ${data.status || "PENDING"}. Peer Consultation remains locked until your payment is marked APPROVED in Payment Approvals.`);
+            alert(`Status for "${contactToCheck}": ${data.status || "PENDING"}. Pro features remain locked until your payment is marked APPROVED in Payment Approvals.`);
           }
         }
       } catch (err) {
@@ -496,57 +658,120 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
+    }
+
+    // ==========================================
+    // ROTATING QUESTION BANK (8 PER SCENARIO)
+    // ==========================================
     const scenarios = {
       job: {
         tag: "Job Interview Simulator",
-        prompt: '"Tell me about yourself and why you\'re a great fit for this role."'
+        prompts: [
+          '"Tell me about yourself and why you\'re a great fit for this role."',
+          '"What is your greatest strength, and how have you applied it in a team project?"',
+          '"Describe a challenging deadline or conflict you faced and how you handled it."',
+          '"Why do you want to work with our company specifically?"',
+          '"What is a weakness you are currently working to improve?"',
+          '"Where do you see yourself professionally two to three years from now?"',
+          '"Tell me about a time you made a mistake and what you learned from it."',
+          '"Do you have any questions for us before we wrap up this interview?"'
+        ]
       },
       defense: {
         tag: "Thesis Defense Simulator",
-        prompt: '"What makes your research methodology valid, and how did you select your sample size?"'
+        prompts: [
+          '"What makes your research methodology valid, and how did you select your sample size?"',
+          '"Summarize your entire study and its main contribution in under 60 seconds."',
+          '"What is the biggest limitation of your study, and how did you minimize its impact?"',
+          '"Why did you choose this specific framework or design over existing alternatives?"',
+          '"How do your findings compare with previous studies in your literature review?"',
+          '"If you had six more months and additional funding, how would you expand this study?"',
+          '"Who directly benefits from your results, and how can they apply them practically?"',
+          '"Which part of your data collection was the most difficult, and how did you verify accuracy?"'
+        ]
       },
       pitch: {
         tag: "Startup / Project Pitch",
-        prompt: '"What specific problem does your solution solve, and why should anyone invest in it?"'
+        prompts: [
+          '"What specific problem does your solution solve, and why should anyone invest in it?"',
+          '"Give us your 30-second elevator hook—who is your target user and what is their pain point?"',
+          '"How is your solution meaningfully better than what people already use today?"',
+          '"How does your project sustain itself or generate revenue over time?"',
+          '"What early feedback or validation have you gathered from real users so far?"',
+          '"What is the biggest risk to your project right now, and how do you plan to overcome it?"',
+          '"Why is your team the right group of people to build and scale this solution?"',
+          '"What specific milestone will you achieve in the next 90 days?"'
+        ]
       }
     };
 
+    let currentScenarioKey = 'job';
+    let currentPromptIndex = 0;
+
     function startSimulation(type) {
+      currentScenarioKey = type;
+      currentPromptIndex = 0;
       const scenario = scenarios[type];
       document.getElementById('active-scenario-tag').innerText = scenario.tag;
-      document.getElementById('prompt-question').innerText = scenario.prompt;
+      document.getElementById('prompt-question').innerText = scenario.prompts[0];
+      document.getElementById('question-counter').innerText = `1/${scenario.prompts.length}`;
       resetPractice();
       window.scrollTo({ top: document.getElementById('recording-studio').offsetTop - 20, behavior: 'smooth' });
     }
 
+    function nextQuestion() {
+      const list = scenarios[currentScenarioKey].prompts;
+      currentPromptIndex = (currentPromptIndex + 1) % list.length;
+      document.getElementById('prompt-question').innerText = list[currentPromptIndex];
+      document.getElementById('question-counter').innerText = `${currentPromptIndex + 1}/${list.length}`;
+      resetPractice();
+    }
+
+    // ==========================================
+    // SPEECH RECOGNITION (PH / TAGLISH + US)
+    // ==========================================
     let isRecording = false;
     let timerInterval = null;
     let seconds = 0;
     let startTime = null;
     let recognizedText = "";
     let recognition = null;
+    let speechLang = 'en-PH';
 
-    const FILLER_WORDS = ["uhm", "uh", "umm", "ah", "er", "like", "so yeah", "you know"];
+    const FILLER_WORDS = ["uhm", "uh", "umm", "ah", "er", "like", "so yeah", "you know", "ano", "parang", "kumbaga", "bali"];
 
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = speechLang;
 
-      recognition.onresult = (event) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          transcript += event.results[i][0].transcript;
-        }
-        recognizedText = transcript;
-        document.getElementById('live-transcription').innerText = transcript || 'Listening...';
-      };
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            transcript += event.results[i][0].transcript;
+          }
+          recognizedText = transcript;
+          document.getElementById('live-transcription').innerText = transcript || 'Listening...';
+        };
 
-      recognition.onerror = () => {
-        document.getElementById('status-text').innerText = 'Microphone active. Keep speaking!';
-      };
+        recognition.onerror = () => {
+          document.getElementById('status-text').innerText = 'Microphone active. Keep speaking!';
+        };
+      }
+    }
+
+    initSpeechRecognition();
+
+    function toggleSpeechLang() {
+      speechLang = speechLang === 'en-PH' ? 'en-US' : 'en-PH';
+      document.getElementById('lang-toggle-btn').innerText = speechLang === 'en-PH' ? 'PH / Taglish' : 'US English';
+      if (recognition) recognition.lang = speechLang;
     }
 
     function toggleRecording() {
@@ -561,6 +786,7 @@
         startTime = Date.now();
         recognizedText = "";
         document.getElementById('feedback-card').classList.add('hidden');
+        document.getElementById('ai-rewrite-box').classList.add('hidden');
         document.getElementById('live-transcription').innerText = 'Listening to your speech...';
         btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
@@ -624,8 +850,23 @@
       document.getElementById('feedback-card').classList.remove('hidden');
       statusText.innerText = 'Session completed!';
 
-      const currentSessions = parseInt(document.getElementById('stat-sessions').innerText) || 0;
-      document.getElementById('stat-sessions').innerText = currentSessions + 1;
+      // Update real persistent XP, streak, and history
+      const activeScenario = document.getElementById('active-scenario-tag').innerText;
+      const today = new Date().toDateString();
+      if (userStats.lastPracticeDate !== today) {
+        userStats.streak += 1;
+        userStats.lastPracticeDate = today;
+      }
+      userStats.xp += 15;
+      userStats.sessions += 1;
+      userStats.totalSeconds += durationSeconds;
+      userStats.history.unshift({
+        scenario: activeScenario,
+        wpm: wpm,
+        fillers: fillerCount,
+        date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      });
+      saveUserStats();
 
       let feedbackText = "";
       if (wpm > 160) {
@@ -644,18 +885,88 @@
 
       document.getElementById('coach-tip').innerText = `"${feedbackText}"`;
 
-      const activeScenario = document.getElementById('active-scenario-tag').innerText;
       sendToGoogleSheet({
         eventType: "Practice",
         scenario: activeScenario,
         wpm: wpm,
         fillers: fillerCount,
-        details: `${wordCount} words in ${durationSeconds}s`
+        details: `${wordCount} words in ${durationSeconds}s (${speechLang})`
       });
+    }
+
+    async function improveMyAnswer() {
+      if (!recognizedText || !recognizedText.trim()) return;
+      const btn = document.getElementById('improve-btn');
+      const box = document.getElementById('ai-rewrite-box');
+      const output = document.getElementById('ai-rewrite-text');
+      const promptQ = document.getElementById('prompt-question').innerText;
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>Polishing...</span>`;
+
+      try {
+        const aiPrompt = `The user practiced answering this question: ${promptQ}\nTheir spoken transcript was: "${recognizedText}"\nGive 1 short sentence of encouragement, then rewrite their answer into a clear, natural, confident 3-sentence version they can easily say out loud.`;
+        const response = await fetch(GIZMO_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: aiPrompt })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message || data.error);
+
+        output.innerText = data.candidates[0].content.parts[0].text;
+        box.classList.remove('hidden');
+      } catch (err) {
+        output.innerText = "Gizmo couldn't polish your answer right now—check your connection and try again!";
+        box.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>Improve My Answer</span>`;
+      }
+    }
+
+    async function generateCheatSheet() {
+      if (!isProMember) {
+        openModal('premium-modal');
+        return;
+      }
+      const topic = document.getElementById('cheatsheet-topic').value.trim();
+      if (!topic) {
+        alert("Enter your interview role, thesis title, or pitch topic first.");
+        return;
+      }
+
+      const btn = document.getElementById('cheatsheet-btn');
+      const resBox = document.getElementById('cheatsheet-result');
+      const outEl = document.getElementById('cheatsheet-output');
+
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      try {
+        const aiPrompt = `Create a concise 60-second spoken Confidence Cheat Sheet for this topic: "${topic}". Format strictly as:\nHOOK: (1 confident opening sentence)\nPOINT 1: (short bullet)\nPOINT 2: (short bullet)\nPOINT 3: (short bullet)\nCLOSING: (1 strong finishing line)`;
+        const response = await fetch(GIZMO_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: aiPrompt })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message || data.error);
+
+        outEl.innerText = data.candidates[0].content.parts[0].text;
+        resBox.classList.remove('hidden');
+      } catch (err) {
+        outEl.innerText = "Could not build cheat sheet right now. Please try again!";
+        resBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Build";
+      }
     }
 
     function resetPractice() {
       document.getElementById('feedback-card').classList.add('hidden');
+      document.getElementById('ai-rewrite-box').classList.add('hidden');
       document.getElementById('live-transcription').innerText = 'Your spoken words will show here in real-time...';
       document.getElementById('timer-display').innerText = '00:00';
       document.getElementById('status-text').innerText = 'Tap to start speaking. Take your time.';
@@ -733,6 +1044,7 @@
 
       const name = document.getElementById('consult-name').value.trim();
       const contact = document.getElementById('consult-contact').value.trim();
+      const slot = document.getElementById('consult-slot').value;
       const topic = document.getElementById('consult-topic').value.trim() || "General Coaching";
 
       if (!name || !contact) {
@@ -744,7 +1056,7 @@
         eventType: "Booking",
         name: name,
         contact: contact,
-        topic: topic
+        topic: `${topic} (${slot})`
       });
       
       document.getElementById('consult-name').value = "";
@@ -752,15 +1064,15 @@
       document.getElementById('consult-topic').value = "";
       
       const statusEl = document.getElementById('consult-status');
-      statusEl.innerText = `Booking logged in Peer Bookings, ${name}! A mentor will contact you via ${contact} shortly.`;
+      statusEl.innerText = `Booking logged in Peer Bookings, ${name}! A mentor will contact you via ${contact} for ${slot}.`;
       statusEl.classList.remove('hidden');
     }
 
     function backupData() {
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      localStorage.setItem('helloquent_backup', JSON.stringify({ synced: true, time: now }));
+      localStorage.setItem('helloquent_backup', JSON.stringify({ synced: true, time: now, stats: userStats }));
       document.getElementById('last-backup-time').innerText = `Last synced: Today at ${now}`;
-      alert('Your practice history and speech notes were securely backed up to your encrypted device storage!');
+      alert('Your XP, session history, and speech notes were securely backed up to your device!');
     }
 
     function subscribePremium() {
@@ -783,7 +1095,7 @@
       localStorage.setItem("helloquent_pending_contact", contact);
       updateSubscriptionUI();
 
-      alert(`Submitted! Your payment (${refNo}) is logged as PENDING in Payment Approvals. Peer Consultation will unlock once your payment is marked APPROVED.`);
+      alert(`Submitted! Your payment (${refNo}) is logged as PENDING in Payment Approvals. Pro features will unlock once your payment is marked APPROVED.`);
       closeModal('premium-modal');
       switchTab('support');
     }
